@@ -13,13 +13,13 @@ const days = [
 ];
 
 const startHour = 7;
-const endHour = 19;
+const endHour = 20; // Changed to 20 to give space until 8:00 PM
 const pixelsPerHour = 60; // 1 hour = 60px
 
-// ✅ Generate hourly time slots
+// ✅ Generate hourly time slots (display labels)
 const timeSlots = computed(() => {
   const slots = [];
-  for (let h = startHour; h <= endHour; h++) {
+  for (let h = startHour; h < endHour; h++) {
     const meridiem = h < 12 ? "AM" : "PM";
     const displayHour = ((h + 11) % 12) + 1;
     slots.push(`${displayHour}:00 ${meridiem}`);
@@ -58,6 +58,9 @@ const groupedEvents = computed(() => {
 
   return eventsByDay;
 });
+
+// ✅ Calculate total height: number of hours × pixels per hour
+const totalHeight = computed(() => (endHour - startHour) * pixelsPerHour);
 </script>
 
 <template>
@@ -79,7 +82,20 @@ const groupedEvents = computed(() => {
 
       <!-- Day Columns -->
       <div class="days-grid">
-        <div v-for="d in days" :key="d" class="day-column">
+        <div 
+          v-for="d in days" 
+          :key="d" 
+          class="day-column"
+          :style="{ height: totalHeight + 'px' }"
+        >
+          <!-- Grid lines for each hour -->
+          <div 
+            v-for="(slot, index) in timeSlots" 
+            :key="slot" 
+            class="grid-line"
+            :style="{ top: (index * pixelsPerHour) + 'px' }"
+          />
+          
           <!-- Events -->
           <div
             v-for="event in groupedEvents[d] || []"
@@ -137,13 +153,14 @@ const groupedEvents = computed(() => {
 
 .time-cell {
   height: 60px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #ddd;
   display: flex;
   align-items: flex-start;
   justify-content: center;
   font-size: 0.9em;
   color: #555;
   padding-top: 4px;
+  box-sizing: border-box;
 }
 
 .days-grid {
@@ -152,10 +169,19 @@ const groupedEvents = computed(() => {
 
 .day-column {
   position: relative;
-  border-right: 1px solid #eee;
-  border-bottom: 1px solid #eee;
-  height: calc((19 - 7) * 60px); /* 12 hours × 60px per hour */
+  border-right: 1px solid #ddd;
   box-sizing: border-box;
+  background: white;
+}
+
+.grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #e0e0e0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .event {
@@ -172,6 +198,6 @@ const groupedEvents = computed(() => {
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  z-index: 1;
 }
 </style>
-
